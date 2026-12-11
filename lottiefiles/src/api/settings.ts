@@ -20,10 +20,10 @@ export const getSettings = async (): Promise<IHNResponseProps | boolean | IError
 };
 
 // Update settings via the REST API endpoint
-export const updateSettings = async (data: IHNResponseProps): Promise<unknown> => {
+export const updateSettings = async (data: Partial<IHNResponseProps>): Promise<unknown> => {
   const updatedData = apiFetch({
     path,
-    data,
+    data: 'shareUserData' in data ? { ...data, usageSharingOptIn: data.shareUserData === true } : data,
     method: 'POST',
   }).catch((err: IErrorProps) => ({ ...err, error: true }));
 

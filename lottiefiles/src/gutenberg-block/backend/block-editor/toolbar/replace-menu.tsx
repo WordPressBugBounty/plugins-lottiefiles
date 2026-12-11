@@ -17,7 +17,7 @@ export const ReplaceMenu: React.FC<IHostAppProps> = ({ setAttributes }: IHostApp
   const { openModal } = useContext(LottieContext);
 
   return (
-    <ToolbarGroup>
+    <ToolbarGroup className="lottiefiles-ui">
       <MyMediaUploader
         onSelect={(src: string | Record<string, unknown>, jsonSrc: string | Record<string, unknown>): void =>
           setAttributes({ src, jsonSrc })
@@ -25,7 +25,7 @@ export const ReplaceMenu: React.FC<IHostAppProps> = ({ setAttributes }: IHostApp
         render={({ open }: { open(): void }): JSX.Element => (
           <Dropdown
             className="my-container-class-name"
-            contentClassName="my-popover-content-classname"
+            contentClassName="lottiefiles-ui"
             position="bottom right"
             renderToggle={({ isOpen, onToggle }: IToolbarButtonProps): JSX.Element => (
               <ToolbarButton variant="link" onToggle={onToggle} isOpen={isOpen}>

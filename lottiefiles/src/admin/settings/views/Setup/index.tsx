@@ -55,12 +55,6 @@ export const Setup: React.FC<ISetupProps> = ({ onSaveSettings, settings }: ISetu
           your website.
         </p>
         <CheckboxControl
-          label="Use our Content Delivery Network (CDN) for JavaScript libraries like the Lottie Web Player"
-          name="use_our_cdn"
-          checked={state.settings.enableCdn}
-          onChange={(): void => onChange({ enableCdn: !state.settings.enableCdn })}
-        />
-        <CheckboxControl
           label="Help us improve by sharing your usage data."
           help=""
           name="share_user_data"

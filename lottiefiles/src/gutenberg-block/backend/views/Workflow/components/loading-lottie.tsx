@@ -2,7 +2,7 @@
  * Copyright 2020 Design Barn Inc.
  */
 
-import { LottiePlayer } from '@lottiefiles/react-ui-kit';
+import { LottiePlayer } from '../../../../../components/LottiePlayer';
 import * as React from 'react';
 
 import loaderJSON from '../../../../../assets/json/tointoin.json';

@@ -12,7 +12,6 @@ import * as React from 'react';
 import { Button, Card } from '../_components';
 import { LottieContext } from '../context/lottie-provider';
 import { saveToMediaLibrary } from '../utility';
-import { extractDotLottie, isDotLottie } from '../utils';
 
 import { LottiePlayer } from './LottiePlayer';
 
@@ -54,21 +53,6 @@ export const Tile: React.FC<ITileProps> = ({ bgColor, createdBy, id, lottieUrl }
         },
       });
     } else {
-      if (isDotLottie(lottieUrl)) {
-        const getLottie = async () => {
-          try {
-            const lottieJson = await extractDotLottie(lottieUrl);
-
-            onFileSave(lottieUrl, lottieJson);
-          } catch (error) {
-            console.log(error);
-          }
-        };
-
-        getLottie();
-
-        return;
-      }
       onFileSave(lottieUrl);
     }
   };

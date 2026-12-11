@@ -10,7 +10,7 @@ import { IBigModelProps } from '../interfaces';
 
 const StyledModal = styled(Modal)`
   width: 90% !important;
-  font-family: averta_stdregular, sans-serif;
+  font-family: system-ui, sans-serif;
   min-height: 90%;
   .components-modal__header {
     display: none;
@@ -26,7 +26,7 @@ const StyledModal = styled(Modal)`
 
 export const BigModal: React.FC<IBigModelProps> = ({ children, toggleModal }: IBigModelProps) => {
   return (
-    <StyledModal id="lf-wordpress" title="" onRequestClose={(): void => toggleModal(false)}>
+    <StyledModal id="lf-wordpress" className="lottiefiles-ui" title="" onRequestClose={(): void => toggleModal(false)}>
       {children}
     </StyledModal>
   );

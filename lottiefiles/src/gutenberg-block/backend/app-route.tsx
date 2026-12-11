@@ -14,6 +14,7 @@ import { Button } from '../../_components';
 import { UpdateIcon } from '../../assets/Icons';
 import { LottieContext } from '../../context/lottie-provider';
 import { WorkspaceProvider } from '../../context/workspace-provider';
+import { openExternalUrl } from '../../helpers/open-external-url';
 import { queries } from '../../helpers/query-strings';
 import { IAppRouteProps } from '../../interfaces';
 
@@ -54,7 +55,7 @@ export const AppRoute: React.FC<IAppRouteProps> = ({ attributes, setAttributes }
                   size={Size.small}
                   textColor={TextColor.white}
                   onClick={() => {
-                    window.open(data.softwareUpdates.downloadUrl, '_blank');
+                    openExternalUrl(data.softwareUpdates.downloadUrl);
                   }}
                 >
                   Update now

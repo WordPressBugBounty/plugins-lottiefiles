@@ -8,6 +8,7 @@ import { ToolbarGroup } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import React from 'react';
 import { MemoryRouter as Router } from 'react-router-dom';
+import 'vanilla-picker/dist/vanilla-picker.csp.css';
 
 import { BigModal } from '../../components';
 import { LottieProvider } from '../../context/lottie-provider';
@@ -84,7 +85,7 @@ export const edit: React.FC<IAppProps> = ({ errorBoundary: ErrorBoundary, hostAp
                   <AppRoute attributes={attributes} setAttributes={setAttributes} />
                 </BigModal>
               )}
-              <div {...useBlockProps()}>
+              <div {...useBlockProps({ className: 'lottiefiles-ui' })}>
                 <Placeholder attributes={attributes} setAttributes={setAttributes} />
               </div>
             </LottieProvider>

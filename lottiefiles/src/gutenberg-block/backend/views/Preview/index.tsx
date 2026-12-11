@@ -13,7 +13,6 @@ import { LottieContext } from '../../../../context/lottie-provider';
 import { withBase } from '../../../../hoc';
 import { IHostAppProps } from '../../../../interfaces';
 import { saveToMediaLibrary, uploadToMediaLibrary } from '../../../../utility';
-import { isDotLottie, extractDotLottie } from '../../../../utils';
 import { ImportSidebar } from '../Import';
 
 const Preview: React.FC<IHostAppProps> = ({ setAttributes }: IHostAppProps) => {
@@ -23,7 +22,7 @@ const Preview: React.FC<IHostAppProps> = ({ setAttributes }: IHostAppProps) => {
 
   const { copyLottieToMedia } = appData;
 
-  const isLocalUpload = previewFile.json && previewFile.file;
+  const isLocalUpload = previewFile.file;
 
   const resetPreview = (): void => {
     setPreviewFile({ path: '' });
@@ -60,23 +59,7 @@ const Preview: React.FC<IHostAppProps> = ({ setAttributes }: IHostAppProps) => {
         },
       });
     } else {
-      if (isDotLottie(previewFile.path)) {
-        const getLottie = async () => {
-          try {
-            const jsonSrc = await extractDotLottie(previewFile.path);
-
-            setAttributes({ src: previewFile.path, jsonSrc });
-            closePreview();
-          } catch (error) {
-            console.log(error);
-          }
-        };
-
-        getLottie();
-
-        return;
-      }
-      setAttributes({ src: previewFile.path });
+      setAttributes({ src: previewFile.path, jsonSrc: previewFile.path });
       closePreview();
     }
   };
@@ -93,10 +76,10 @@ const Preview: React.FC<IHostAppProps> = ({ setAttributes }: IHostAppProps) => {
         <div className="lf-first-child-full-width lf-flex lf-flex-col lf-h-full lf-justify-center lf-w-full md:lf-w-8/12 lg:w-5/12 lf-items-center lf-m-auto">
           <LottiePlayer
             bgColor="transparent"
-            src={previewFile.json ? previewFile.json : previewFile.path}
+            src={previewFile.path}
+            previewFile={previewFile.file}
             isPreview={false}
             isSimple
-            setBackground={(): null => null}
           />
           <div className="mt-4">
             <Button

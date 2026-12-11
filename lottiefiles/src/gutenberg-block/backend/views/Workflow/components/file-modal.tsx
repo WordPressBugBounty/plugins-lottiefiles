@@ -15,7 +15,6 @@ import { useWorkspace } from '../../../../../context/workspace-provider';
 import { URLS } from '../../../../../helpers/consts';
 import { queries } from '../../../../../helpers/query-strings';
 import { saveToMediaLibrary } from '../../../../../utility';
-import { isDotLottie, extractDotLottie } from '../../../../../utils';
 
 export const FileModal: React.FC = () => {
   const { file, setFile, workspace } = useWorkspace();
@@ -63,21 +62,6 @@ export const FileModal: React.FC = () => {
           },
         });
       } else {
-        if (isDotLottie(lottieUrl)) {
-          const getLottie = async () => {
-            try {
-              const lottieJson = await extractDotLottie(lottieUrl);
-
-              onFileSave(lottieUrl, lottieJson);
-            } catch (error) {
-              console.log(error);
-            }
-          };
-
-          getLottie();
-
-          return;
-        }
         onFileSave(lottieUrl);
       }
     } else {

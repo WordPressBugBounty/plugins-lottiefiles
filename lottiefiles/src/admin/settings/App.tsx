@@ -105,9 +105,9 @@ export const App: React.FC<IAPIProps> = ({ deleteSettings, getSettings, updateSe
                     typeof userSettings == 'boolean' ? (
                       <Setup
                         settings={{
-                          shareUserData: true,
+                          shareUserData: false,
                           copyLottieToMedia: false,
-                          enableCdn: true,
+                          enableCdn: false,
                           switchAccount: false,
                           isAdmin: false,
                         }}

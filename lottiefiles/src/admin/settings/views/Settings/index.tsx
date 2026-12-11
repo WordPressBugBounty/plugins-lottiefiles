@@ -51,13 +51,6 @@ export const Settings: React.FC<ISettingsProps> = ({ onDeleteSettings, settings,
         checked={state.settings?.copyLottieToMedia}
         onChange={(): void => onChange({ copyLottieToMedia: !state.settings.copyLottieToMedia })}
       />
-      <CheckboxControl
-        label="Use our Content Delivery Network (CDN) for JavaScript libraries like the Lottie Web Player"
-        help=""
-        name="use_our_cdn"
-        checked={state.settings?.enableCdn}
-        onChange={(): void => onChange({ enableCdn: !state.settings.enableCdn })}
-      />
       <h2 className="usage-data-sharing">Usage data sharing</h2>
       <CheckboxControl
         className="checkbox"

@@ -4,7 +4,7 @@
 
 import { useBlockProps } from '@wordpress/block-editor';
 import { Button } from '@wordpress/components';
-import { useState, createRef, useContext, useEffect } from '@wordpress/element';
+import { useState, createRef, useContext } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import clsx from 'clsx';
 import * as React from 'react';
@@ -18,7 +18,6 @@ import { LottieContext } from '../../../../context/lottie-provider';
 import { IHostAppProps, IPlacehoderlProps } from '../../../../interfaces';
 import { InputLabel } from '../../block-settings-controls';
 import { InsertFromURL } from '../Insert-from-url';
-import { extractDotLottie, isDotLottie } from '../../../../utils';
 
 const Wrapper = styled.div`
   min-height: auto !important;
@@ -35,34 +34,9 @@ export const Placeholder: React.FC<IHostAppProps> = ({
   const { openModal } = useContext(LottieContext);
 
   const [openUrl, setOpenUrl] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    setLoading(true);
-    if (isDotLottie(attributes.src)) {
-      const getLottie = async () => {
-        try {
-          const jsonSrc = await extractDotLottie(attributes.src);
-
-          setAttributes({ src: attributes.src, jsonSrc });
-        } catch (error) {
-          console.log(error);
-        }
-      };
-
-      getLottie();
-      setLoading(false);
-
-      return;
-    }
-    setLoading(false);
-  }, []);
-
-  if (loading) return <div {...useBlockProps()}></div>;
-
   return (
     <div {...useBlockProps()}>
-      {!loading && attributes.src === '' ? (
+      {!attributes.src && !(attributes.jsonSrc && typeof attributes.jsonSrc === 'object' && 'layers' in attributes.jsonSrc) ? (
         <Wrapper className={`components-placeholder`}>
           <div className="components-placeholder__label">
             <Lottie /> {__('Lottie Animation')}

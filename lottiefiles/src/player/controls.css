@@ -1,0 +1,106 @@
+/* Adapted from the dotLottie viewer's playback row. See readme.txt for credits. */
+.lottiefiles-player-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(2px, 2%, 16px);
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px;
+  color: #20272c;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.lottiefiles-player-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lottiefiles-player-controls button[aria-pressed="false"] {
+  color: #63727e;
+}
+
+.lottiefiles-player-controls button[aria-pressed="true"] {
+  background: #e2f4f2;
+}
+
+.lottiefiles-player-controls button:hover {
+  background: #f3f6f8;
+}
+
+.lottiefiles-player-controls :is(button, input):focus-visible {
+  outline: 2px solid #00776e;
+  outline-offset: 1px;
+}
+
+.lottiefiles-player-controls input[type="range"] {
+  --lottiefiles-track: linear-gradient(var(--lottiefiles-direction, to right), #80cec8 var(--lottiefiles-progress, 0%), #ccc var(--lottiefiles-progress, 0%));
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 32px;
+  width: 0;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lottiefiles-player-controls input:dir(rtl) {
+  --lottiefiles-direction: to left;
+}
+
+.lottiefiles-player-controls input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 8px;
+  background: var(--lottiefiles-track);
+}
+
+.lottiefiles-player-controls input::-moz-range-track {
+  height: 6px;
+  border-radius: 8px;
+  background: var(--lottiefiles-track);
+}
+
+.lottiefiles-player-controls input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border: 0;
+  border-radius: 50%;
+  background: #019d91;
+}
+
+.lottiefiles-player-controls input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: #019d91;
+}
+
+@media (forced-colors: active) {
+  .lottiefiles-player-controls input[type="range"] {
+    appearance: auto;
+  }
+  .lottiefiles-player-controls button[aria-pressed="true"] {
+    border: 1px solid ButtonText;
+  }
+}

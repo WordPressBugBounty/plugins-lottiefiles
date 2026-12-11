@@ -2,14 +2,12 @@
  * Copyright 2022 Design Barn Inc.
  */
 
+import * as React from 'react';
+
 export class PlayerErrorBoundary extends React.Component {
   state = {
     hasError: false,
   };
-
-  componentDidCatch(error: unknown) {
-    this.setState({ hasError: false });
-  }
 
   static getDerivedStateFromError(error: unknown) {
     return {

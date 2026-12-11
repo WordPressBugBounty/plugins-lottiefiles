@@ -26,6 +26,11 @@ module.exports = {
       'react/jsx-runtime': path.resolve(__dirname, 'node_modules/react/jsx-runtime'),
       '@babel/runtime-corejs3': path.resolve(__dirname, 'node_modules/@babel/runtime-corejs3'),
       'core-js': path.resolve(__dirname, 'node_modules/core-js'),
+      '@lottiefiles/dotlottie-web$': path.resolve(__dirname, 'src/vendor/dotlottie/dotlottie.mjs'),
+      // The UI kit imports these components internally for its animation previews.
+      '@lottiefiles/react-lottie-player$': path.resolve(__dirname, 'src/player/Player.tsx'),
+      // The UI kit's default picker injects global CSS as soon as its module loads.
+      'vanilla-picker$': 'vanilla-picker/csp',
       '@context': path.resolve(__dirname, 'src/context'),
       '@host': path.resolve(__dirname, 'src/host'),
       '@api': path.resolve(__dirname, 'src/api'),
@@ -49,8 +54,17 @@ module.exports = {
     rules: [
       ...defaultConfig.module.rules,
       {
-        test: /\.(ts|tsx|js|jsx)$/,
-        exclude: /node_modules/,
+        include: require.resolve('@lottiefiles/react-ui-kit'),
+        loader: require.resolve('./tools/ui-kit-styles'),
+      },
+      {
+        test: /dotlottie-player\.wasm$/u,
+        type: 'asset/resource',
+        generator: { filename: 'dotlottie-player.[contenthash:12].wasm' },
+      },
+      {
+        test: /\.(ts|tsx|js|jsx)$/u,
+        exclude: /node_modules/u,
         use: [
           {
             loader: 'babel-loader',
@@ -88,7 +102,7 @@ module.exports = {
         ]
       },
       {
-        test: /\.css$/,
+        test: /\.css$/u,
         // use: [
         //   MiniCssExtractPlugin.loader,
         //   {
@@ -121,11 +135,10 @@ module.exports = {
     ...defaultConfig.entry,
     'lottiefiles-admin-settings-page': path.join(__dirname, 'src/admin/settings', 'index.tsx'),
     'lottiefiles-admin-settings-page-style': path.join(__dirname, 'src/admin/settings', 'style.ts'),
-    'lottiefiles-interactivity': path.join(__dirname, 'src/scripts', 'lottie-interactivity.min.js'),
-    'lottiefiles-player': path.join(__dirname, 'src/scripts', 'lottie-player.js'),
   },
   output: {
     path: path.resolve(__dirname, 'build'),
+    publicPath: 'auto',
     filename: '[name].js',
     clean: true
   }

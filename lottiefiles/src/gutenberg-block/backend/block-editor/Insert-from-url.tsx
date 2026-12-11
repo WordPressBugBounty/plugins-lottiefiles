@@ -10,7 +10,6 @@ import styled from 'styled-components';
 import { LottieContext } from '../../../context/lottie-provider';
 import { IHostAppProps, IInsertFromURLProps } from '../../../interfaces';
 import { saveToMediaLibrary } from '../../../utility';
-import { isDotLottie, extractDotLottie } from '../../../utils';
 import { InputLabel } from '../block-settings-controls';
 
 const Wrapper = styled.div`
@@ -48,22 +47,6 @@ export const InsertFromURL: React.FC<IHostAppProps & IInsertFromURLProps> = ({
         },
       });
     } else {
-      if (isDotLottie(src)) {
-        const getLottie = async () => {
-          try {
-            const jsonSrc = await extractDotLottie(src);
-
-            setAttributes({ src, jsonSrc });
-          } catch (error) {
-            console.log(error);
-          }
-        };
-
-        getLottie();
-        toggle(false);
-
-        return;
-      }
       setAttributes({ src, jsonSrc: src });
       toggle(false);
     }
@@ -71,7 +54,7 @@ export const InsertFromURL: React.FC<IHostAppProps & IInsertFromURLProps> = ({
 
   return (
     <Popover onFocusOutside={(): void => toggle(false)}>
-      <Wrapper>
+      <Wrapper className="lottiefiles-ui">
         <InputLabel
           className="url-input"
           placeholder="Insert URL"

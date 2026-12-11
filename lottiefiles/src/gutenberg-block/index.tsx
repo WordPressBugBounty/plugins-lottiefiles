@@ -3,8 +3,8 @@
  */
 
 import Bugsnag from '@bugsnag/js';
-import BugsnagPluginReact, { type BugsnagErrorBoundary } from '@bugsnag/plugin-react';
-import { appDetails, isAllowTracking, token } from '@helpers/consts';
+import BugsnagPluginReact from '@bugsnag/plugin-react';
+import { appDetails, token } from '@helpers/consts';
 import { createTrackerBridge } from '@host';
 import { DefaultIdentity } from '@lottiefiles/plugin-tracker';
 import { registerBlockType } from '@wordpress/blocks';
@@ -22,8 +22,7 @@ import packageJson from '../../package.json';
 /**
  * Internal dependencies
  */
-import { IHNResponseProps } from '../admin/settings/reducer';
-import { getSettings } from '../api';
+import { ErrorBoundary as LocalErrorBoundary } from '../components/ErrorBoundary';
 import { Lottie } from '../assets/Icons/Lottie';
 import { getEpoch } from '../utils';
 
@@ -36,15 +35,20 @@ import { Save } from './frontend/save';
  * @see https://developer.wordpress.org/block-editor/reference-guides/block-api/block-registration/
  */
 
+declare global {
+  interface Window { lottieFilesUsageConsent?: boolean; }
+}
+
 const init = async (): Promise<void> => {
   const TRACKER_API_KEY = process.env.TRACKER_API_KEY;
   const TIME = getEpoch();
   const PLATFORM = appDetails.name;
   const APP_VERSION = appDetails.version;
-  const DEVICE_ID = new DefaultIdentity().initializeDeviceId();
   const SOURCE_ID = appDetails.hitcountsource;
   const TOKEN = localStorage.getItem(token);
-  const IS_ALLOW_TRACKING = localStorage.getItem(isAllowTracking) === 'true';
+  const IS_ALLOW_TRACKING = window.lottieFilesUsageConsent === true;
+
+  const DEVICE_ID = IS_ALLOW_TRACKING ? new DefaultIdentity().initializeDeviceId() : '';
 
   // Initialize tracker host bridge
   const tracker = await createTrackerBridge(
@@ -58,26 +62,16 @@ const init = async (): Promise<void> => {
     IS_ALLOW_TRACKING,
   );
 
-  Bugsnag.start({
-    apiKey: process.env.BUGSNAG_API_KEY || '',
-    appVersion: packageJson.version,
-    releaseStage: process.env.NODE_ENV === 'development' ? 'development' : 'production',
-    plugins: [new BugsnagPluginReact()],
-  });
-
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  const ErrorBoundary: BugsnagErrorBoundary = Bugsnag.getPlugin('react')?.createErrorBoundary(React)!;
-
-  // Importing local lottie player bundle if not CDN allowed
-  const importLottiePlayer = async () => {
-    const { enableCdn }: IHNResponseProps | boolean = await getSettings();
-
-    if (!enableCdn) {
-      require('@lottiefiles/lottie-player');
-    }
-  };
-
-  importLottiePlayer();
+  let ErrorBoundary = LocalErrorBoundary;
+  if (IS_ALLOW_TRACKING && process.env.BUGSNAG_API_KEY) {
+    Bugsnag.start({
+      apiKey: process.env.BUGSNAG_API_KEY,
+      appVersion: packageJson.version,
+      releaseStage: process.env.NODE_ENV === 'development' ? 'development' : 'production',
+      plugins: [new BugsnagPluginReact()],
+    });
+    ErrorBoundary = Bugsnag.getPlugin('react')?.createErrorBoundary(React) ?? LocalErrorBoundary;
+  }
 
   registerBlockType('gb/lottiefiles', {
     // Block name. Block names must be string that contains a namespace prefix. Example: my-plugin/my-custom-block.
@@ -97,7 +91,7 @@ const init = async (): Promise<void> => {
         default: '',
       },
       jsonSrc: {
-        type: 'object',
+        type: ['object', 'string'],
         default: {},
       },
       mode: {
@@ -105,7 +99,7 @@ const init = async (): Promise<void> => {
         default: 'normal',
       },
       direction: {
-        type: 'number',
+        type: ['number', 'string'],
         default: 1,
       },
       width: {
@@ -117,7 +111,7 @@ const init = async (): Promise<void> => {
         default: '300px',
       },
       speed: {
-        type: 'number',
+        type: ['number', 'string'],
         default: 1,
       },
       background: {
@@ -174,7 +168,6 @@ const init = async (): Promise<void> => {
       },
       framesend: {
         type: 'string',
-        default: 25,
       },
       forceflag: {
         type: 'boolean',

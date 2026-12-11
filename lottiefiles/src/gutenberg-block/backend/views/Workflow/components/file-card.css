@@ -10,16 +10,16 @@
 
 .lf-show:hover .lf-show-item {
   transform-origin: left center;
-  animation: grow 0.25s ease-in-out forwards;
+  animation: lf-card-grow 0.25s ease-in-out forwards;
   z-index: 5;
 }
 
 .lf-show:not(:hover) .lf-show-item {
   transform-origin: left center;
-  animation: shrink 0.25s ease-in-out forwards;
+  animation: lf-card-shrink 0.25s ease-in-out forwards;
 }
 
-@keyframes grow {
+@keyframes lf-card-grow {
   0% {
     transform: scaleX(0);
   }
@@ -28,7 +28,7 @@
   }
 }
 
-@keyframes shrink {
+@keyframes lf-card-shrink {
   0% {
     transform: scaleX(1);
   }

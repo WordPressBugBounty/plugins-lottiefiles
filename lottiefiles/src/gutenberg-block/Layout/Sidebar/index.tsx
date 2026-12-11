@@ -11,6 +11,7 @@ import * as React from 'react';
 import { color } from '../../../assets/colors';
 import { LinkIcon } from '../../../assets/Icons/Link';
 import { LottieContext } from '../../../context/lottie-provider';
+import { URLS } from '../../../helpers/consts';
 
 interface ISidebarProps {
   children?: React.ReactNode;
@@ -19,6 +20,9 @@ interface ISidebarProps {
 export const Sidebar: React.FC = ({ children }: ISidebarProps) => {
   const tracker = useTracker();
   const { appData, onLogout } = useContext(LottieContext);
+
+  const profileUrl = new window.URL(URLS.main);
+  profileUrl.pathname = appData.userData.username;
 
   return (
     <div className="lf-flex lf-w-72 lf-p-2 lf-border-r lf-border-gray-200">
@@ -44,7 +48,7 @@ export const Sidebar: React.FC = ({ children }: ISidebarProps) => {
             </div>
             <div className="lf-pt-4 lf-gap-2 lf-flex lf-flex-col">
               <a
-                href={`https://lottiefiles.com${appData.userData.username}`}
+                href={profileUrl.href}
                 target="_blank"
                 className="lf-text-sm lf-flex lf-items-center lf-gap-1 lf-text-teal-300"
                 style={{

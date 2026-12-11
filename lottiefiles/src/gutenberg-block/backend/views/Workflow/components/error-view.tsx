@@ -2,7 +2,7 @@
  * Copyright 2022 Design Barn Inc.
  */
 
-import { Player } from '@lottiefiles/react-lottie-player';
+import { Player } from '../../../../../player/Player';
 import { Appearance, Size } from '@lottiefiles/react-ui-kit';
 import React, { ReactNode } from 'react';
 
@@ -49,6 +49,8 @@ export const ErrorView: React.FC<ErrorViewProps> = ({ action, description, title
 
 export const GlobalErrorView: React.FC = () => {
   return (
-    <ErrorView title="Something went wrong" description="Please try again, or contact our customer support team." />
+    <div className="lottiefiles-ui">
+      <ErrorView title="Something went wrong" description="Please try again, or contact our customer support team." />
+    </div>
   );
 };

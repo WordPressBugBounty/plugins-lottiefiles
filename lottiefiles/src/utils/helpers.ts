@@ -2,7 +2,6 @@
  * Copyright 2022 Design Barn Inc.
  */
 
-import { DotLottieUtils, ExtractionType } from '@lottiefiles/dotlottie-js';
 
 export const getEpoch = (): string => {
   return Date.now().toString();
@@ -10,33 +9,6 @@ export const getEpoch = (): string => {
 
 export const capitalizeFirstLetter = (string: string): string => {
   return string.charAt(0).toUpperCase() + string.slice(1);
-};
-
-export async function extractDotLottie(dotLottieUrl: string): Promise<Record<string, unknown> | null> {
-  // extract dotlottie contents and save to state
-  const dotlottie = await DotLottieUtils.build(dotLottieUrl);
-
-  try {
-    const dotLottieId = dotlottie.getManifest().animations[0].id;
-    const dLottie = dotlottie.extract(dotLottieId, ExtractionType.String, true);
-
-    if (dLottie && typeof dLottie === 'string') {
-      return JSON.parse(dLottie);
-    }
-  } catch (ex) {
-    console.error(ex);
-  }
-
-  return null;
-}
-
-export const isDotLottie = (url: string) => {
-  if (url.endsWith('.lottie')) return true;
-
-  const basename = url.substring((url.lastIndexOf('/') as number) + 1, url.indexOf('?'));
-  const extension = basename.split('.').pop();
-
-  return extension === 'lottie';
 };
 
 export const toHumanDate = (date: Date, withYear = false) => {

@@ -1,50 +1,4 @@
-@font-face{
-  font-family:"averta_stdregular";
-
-  font-weight:normal;
-
-  src:url(https://static2.lottiefiles.com/fonts/avertastd-regular-webfont.woff2) format("woff2");
-
-  font-style:normal;
-
-  font-display:auto
-}
-
-@font-face{
-  font-family:"averta_stdbold";
-
-  src:url(https://static2.lottiefiles.com/fonts/avertastd-bold-webfont.woff2) format("woff2");
-
-  font-weight:bold;
-
-  font-style:normal;
-
-  font-display:auto
-}
-
-@font-face{
-  font-family:"averta_stdsemibold";
-
-  src:url(https://static2.lottiefiles.com/fonts/avertastd-semibold-webfont.woff2) format("woff2");
-
-  font-weight:normal;
-
-  font-style:normal;
-
-  font-display:auto
-}
-
-@font-face{
-  font-family:"averta_stdextrabold";
-
-  src:url(https://static2.lottiefiles.com/fonts/avertastd-extrabold-webfont.woff2) format("woff2");
-
-  font-weight:normal;
-
-  font-style:normal;
-
-  font-display:auto
-}
+/* purgecss start ignore */
 
 #wpwrap{
   height:100%
@@ -63,7 +17,7 @@
 }
 
 #wpwrap div#wpcontent div#wpbody div#wpbody-content div#lottiefiles-admin-settings{
-  font-family:"averta_stdregular",sans-serif;
+  font-family:system-ui,sans-serif;
   height:100%;
   display:-ms-flexbox;
   display:flex;
@@ -75,7 +29,6 @@
 }
 
 #wpwrap div#wpcontent div#wpbody div#wpbody-content div#lottiefiles-admin-settings .font-bold{
-  font-family:"averta_stdbold",sans-serif;
   font-weight:bold
 }
 
@@ -106,7 +59,7 @@
 }
 
 #wpwrap div#wpcontent div#wpbody div#wpbody-content div#lottiefiles-admin-settings .setup-form h1{
-  font-family:"averta_stdbold",sans-serif;
+  font-weight:700;
   font-size:28px;
   line-height:40px;
   margin:0
@@ -120,7 +73,6 @@
 }
 
 #wpwrap div#wpcontent div#wpbody div#wpbody-content div#lottiefiles-admin-settings .setup-form label.components-checkbox-control__label{
-  font-family:"averta_stdregular",sans-serif;
   font-weight:normal;
   font-size:14px
 }
@@ -132,8 +84,7 @@
 
 #wpwrap div#wpcontent div#wpbody div#wpbody-content div#lottiefiles-admin-settings .setup-form p.logged-in{
   font-size:14px;
-  padding:20px 0px 10px 0px;
-  font-family:"averta_stdsemibold",sans-serif
+  padding:20px 0px 10px 0px
 }
 
 #wpwrap div#wpcontent div#wpbody div#wpbody-content div#lottiefiles-admin-settings .setup-form p.logged-in .name{
@@ -153,8 +104,7 @@
   color:#2b343b;
   font-weight:700;
   font-size:18px;
-  padding:24px 0px 12px 0px;
-  font-family:"averta_stdbold",sans-serif
+  padding:24px 0px 12px 0px
 }
 
 #wpwrap div#wpcontent div#wpbody div#wpbody-content div#lottiefiles-admin-settings .setup-form .privacy-policy{
@@ -208,6 +158,8 @@
       flex-grow:1
 }
 
-.h-auto{
+#lottiefiles-admin-settings .h-auto{
   height:auto !important
 }
+
+/* purgecss end ignore */

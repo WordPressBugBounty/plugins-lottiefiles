@@ -44,7 +44,7 @@ export const BackgroundSettings: React.FC<IHostAppProps> = ({ attributes, setAtt
   const debouncedChange = debounce((val: unknown) => setAttributes(val), 500);
 
   return (
-    <Panel>
+    <Panel className="lottiefiles-ui">
       <PanelBody title="Background" initialOpen={true}>
         <div>
           <Label>Background Color</Label>

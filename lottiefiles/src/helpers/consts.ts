@@ -6,7 +6,6 @@ import packageJson from '../../package.json';
 // const trackerApiKey = process.env.TRACKER_API_KEY as string;
 
 export const pluginClient = 'wordpress-plugin';
-export const isAllowTracking = 'IS_ALLOW_TRACKING';
 export const token = 'LF_TOKEN';
 
 export const appDetails = {

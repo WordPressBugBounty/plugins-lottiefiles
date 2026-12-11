@@ -22,7 +22,7 @@ export const InteractivitySettings: React.FC<IHostAppProps> = ({ attributes, set
   };
 
   return (
-    <Panel>
+    <Panel className="lottiefiles-ui">
       <PanelBody title="Interactivity Settings" initialOpen={true}>
         <SelectControl
           label="Interactivity Mode"

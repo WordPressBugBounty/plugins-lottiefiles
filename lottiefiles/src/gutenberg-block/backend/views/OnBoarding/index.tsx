@@ -11,27 +11,17 @@ import { useQuery } from 'urql';
 
 import packageJson from '../../../../../package.json';
 import { Button } from '../../../../_components';
-import { IUserDataProps } from '../../../../admin/settings/reducer';
 import { Illustration, UpdateIcon } from '../../../../assets/Icons';
 import { LoadingAnimation } from '../../../../components/LoadingAnimation';
 import { LoginAuto } from '../../../../components/login-auto';
 import { LottieContext } from '../../../../context/lottie-provider';
 import { URLS } from '../../../../helpers/consts';
+import { openExternalUrl } from '../../../../helpers/open-external-url';
 import { queries } from '../../../../helpers/query-strings';
 
 export const OnBoarding: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { onLogin } = useContext(LottieContext);
-
-  const onSuccess = async (data: IUserDataProps): Promise<void> => {
-    await onLogin({
-      shareUserData: false,
-      enableCdn: false,
-      copyLottieToMedia: false,
-      switchAccount: false,
-      userData: data,
-    });
-  };
 
   const [{ data, fetching }] = useQuery({
     query: queries.softwareUpdates,
@@ -62,7 +52,7 @@ export const OnBoarding: React.FC = () => {
                   size={Size.small}
                   textColor={TextColor.white}
                   onClick={() => {
-                    window.open(data.softwareUpdates.downloadUrl, '_blank');
+                    openExternalUrl(data.softwareUpdates.downloadUrl);
                   }}
                 >
                   Update now
@@ -105,7 +95,7 @@ export const OnBoarding: React.FC = () => {
               setIsSubmitting(true);
             }}
             isBrowserLogin
-            onSuccess={onSuccess}
+            onSuccess={onLogin}
             onError={(): void => {
               /** */
             }}

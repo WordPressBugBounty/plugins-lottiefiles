@@ -14,6 +14,7 @@ import { useMutation, useQuery, useClient } from 'urql';
 import packageJson from '../../../package.json';
 import { Button } from '../../_components';
 import { appDetails } from '../../helpers/consts';
+import { openExternalUrl } from '../../helpers/open-external-url';
 import { mutation, queries } from '../../helpers/query-strings';
 
 interface ILoginAutoProps {
@@ -120,9 +121,11 @@ export const LoginAuto: React.FC<ILoginAutoProps> = ({
     });
 
     createLoginToken({ appKey: 'wordpress-plugin' }).then(async result => {
-      if (result.data && result.data.createLoginToken) {
-        window.open(result.data.createLoginToken.loginUrl, '_blank');
-        await pollLoginComplete(result.data.createLoginToken.token, new Date());
+      const loginToken = result.data?.createLoginToken;
+      if (loginToken && openExternalUrl(loginToken.loginUrl)) {
+        await pollLoginComplete(loginToken.token, new Date());
+      } else {
+        setIsLoggingIn(false);
       }
     });
   }

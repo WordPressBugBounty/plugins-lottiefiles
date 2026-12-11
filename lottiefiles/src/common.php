@@ -1,137 +1,129 @@
 <?php
-// Exit if accessed directly.
-if (!defined('ABSPATH')) {
-  exit;
+/**
+ * Per-user account settings for the block editor.
+ *
+ * @package LottieFiles
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/** Access to account settings requires access to the editor. */
+function lottiefiles_manage_own_settings() {
+	return current_user_can( 'edit_posts' ) || current_user_can( 'manage_options' );
 }
 
-add_action('rest_api_init', function () {
+/** Keep existing option and user-meta keys compatible with previous versions. */
+function lottiefiles_user_settings_key() {
+	return 'lottie_config_-' . get_current_user_id();
+}
 
-  //Get Meta Key
-  function lottiefiles_get_meta_key()
-  {
-    $userID = get_current_user_id();
-    if (lottiefiles_is_admin_user()) {
-      return 'lottie_config_admin';
-    } else {
-      return 'lottie_config_-' . $userID;
-    }
-  }
+/** Read the current user's stored settings. */
+function lottiefiles_current_settings() {
+	$value = current_user_can( 'manage_options' ) ? get_option( 'lottie_config_admin' ) : get_user_meta( get_current_user_id(), lottiefiles_user_settings_key(), true );
+	$data  = is_string( $value ) ? json_decode( $value, true ) : null;
+	if ( ! is_array( $data ) ) {
+		$data = array( 'is_block_logged_in' => false );
+	} else {
+		$data['is_block_logged_in'] = ! empty( $data['userData']['accessToken'] ) && is_string( $data['userData']['accessToken'] );
+		// 3.1.0 preselected sharing during setup. Only honor choices saved with the opt-in UI.
+		$data['shareUserData'] = isset( $data['usageSharingOptIn'] ) && true === $data['usageSharingOptIn'];
+		unset( $data['usageSharingOptIn'] );
+	}
+	return $data;
+}
 
-  //Check user is Admin
-  function lottiefiles_is_admin_user()
-  {
-    return current_user_can('manage_options');
-  }
+/** Return only the current user's settings. */
+function lottiefiles_read_settings() {
+	$response = rest_ensure_response( lottiefiles_current_settings() );
+	$response->header( 'Cache-Control', 'private, no-store' );
+	return $response;
+}
 
-  //Permission callback for GET - requires authenticated user
-  function lottiefiles_settings_read_permission()
-  {
-    return is_user_logged_in();
-  }
+/**
+ * Store account data in the authenticated user's existing settings record.
+ *
+ * @param WP_REST_Request $request Settings submitted as JSON or form fields.
+ */
+function lottiefiles_write_settings( $request ) {
+	$is_json = $request->is_json_content_type();
+	$params  = $is_json ? $request->get_json_params() : $request->get_body_params();
+	if ( ! is_array( $params ) || empty( $params ) ) {
+		return new WP_Error( 'lottiefiles_settings', __( 'Invalid settings.', 'lottiefiles' ), array( 'status' => 400 ) );
+	}
+	// An editor sign-in updates only credentials. Keep preferences from the current user's record.
+	$saved       = array( 'userData' ) === array_keys( $params ) ? lottiefiles_current_settings() : array();
+	$enabled     = $is_json ? array( true ) : array( '1', 'true' );
+	$admin       = current_user_can( 'manage_options' );
+	$data        = array( 'isAdmin' => $admin );
+	$preferences = array(
+		'usageSharingOptIn' => 'shareUserData',
+		'copyLottieToMedia' => 'copyLottieToMedia',
+		'switchAccount'     => 'switchAccount',
+	);
+	foreach ( $preferences as $key => $saved_key ) {
+		$data[ $key ] = isset( $params[ $key ] ) ? in_array( $params[ $key ], $enabled, true ) : ( isset( $saved[ $saved_key ] ) && rest_sanitize_boolean( $saved[ $saved_key ] ) );
+	}
+	if ( ! $admin ) {
+		$data['switchAccount'] = false;
+	}
+	if ( isset( $params['userData'] ) ) {
+		if ( ! is_array( $params['userData'] ) ) {
+			return new WP_Error( 'lottiefiles_settings', __( 'Invalid account details.', 'lottiefiles' ), array( 'status' => 400 ) );
+		}
+		$user = $params['userData'];
+		// Reject malformed account fields before sanitizers or storage receive them.
+		foreach ( array( 'accessToken', 'name', 'username', 'avatarUrl', 'email' ) as $field ) {
+			if ( isset( $user[ $field ] ) && ! is_string( $user[ $field ] ) ) {
+					return new WP_Error( 'lottiefiles_settings', __( 'Invalid account details.', 'lottiefiles' ), array( 'status' => 400 ) );
+			}
+		}
+		if ( isset( $user['id'] ) && ! is_int( $user['id'] ) && ! is_string( $user['id'] ) ) {
+			return new WP_Error( 'lottiefiles_settings', __( 'Invalid account details.', 'lottiefiles' ), array( 'status' => 400 ) );
+		}
+		$data['userData'] = array();
+		foreach ( array( 'accessToken', 'name', 'username' ) as $key ) {
+			if ( isset( $user[ $key ] ) ) {
+				$data['userData'][ $key ] = sanitize_text_field( $user[ $key ] );
+			}
+		}
+		$data['userData']['id']        = isset( $user['id'] ) ? absint( $user['id'] ) : 0;
+		$data['userData']['avatarUrl'] = isset( $user['avatarUrl'] ) ? esc_url_raw( $user['avatarUrl'], array( 'http', 'https' ) ) : '';
+		$data['userData']['email']     = isset( $user['email'] ) ? sanitize_email( $user['email'] ) : '';
+	}
+	$value = wp_json_encode( $data );
+	if ( $admin ) {
+		update_option( 'lottie_config_admin', $value, false );
+	} else {
+		update_user_meta( get_current_user_id(), lottiefiles_user_settings_key(), wp_slash( $value ) );
+	}
+	return lottiefiles_read_settings();
+}
 
-  //Permission callback for POST/DELETE - requires edit_posts capability
-  function lottiefiles_settings_write_permission()
-  {
-    return current_user_can('edit_posts');
-  }
+/** Remove the account belonging to the authenticated user. */
+function lottiefiles_delete_settings() {
+	if ( current_user_can( 'manage_options' ) ) {
+		delete_option( 'lottie_config_admin' );
+	} else {
+		delete_user_meta( get_current_user_id(), lottiefiles_user_settings_key() );
+	}
+	return rest_ensure_response( true );
+}
 
-  function lottiefiles_getConfig($request)
-  {
-    $tokenGlobal = get_option('lottie_config_admin');
-
-    if ($tokenGlobal) {
-      $responseData = json_decode($tokenGlobal);
-      $responseData->is_block_logged_in = true;
-      if (lottiefiles_is_admin_user()) {
-        return $responseData;
-      } else {
-        return lottiefiles_userData();
-      }
-    } else {
-      return lottiefiles_userData();
-    }
-  }
-
-  function lottiefiles_userData()
-  {
-    $metaKey = lottiefiles_get_meta_key();
-    $userID = get_current_user_id();
-    $userMeta = get_user_meta($userID, $metaKey);
-    if ($userMeta) {
-      $responseData = json_decode(array_values($userMeta)[0]);
-      $responseData->is_block_logged_in = true;
-      $responseData->switchAccount = false;
-      return $responseData;
-    } else {
-      $data = ['is_block_logged_in' => false];
-      return $data;
-    }
-  }
-
-  function lottiefiles_addOption($request)
-  {
-    $metaKey = lottiefiles_get_meta_key();
-    if (lottiefiles_is_admin_user()) {
-      $tokenGlobal = get_option($metaKey);
-      if ($tokenGlobal) {
-        $params = $request->get_params();
-        $jsonData = wp_json_encode($params);
-        update_option($metaKey, $jsonData);
-        return rest_ensure_response($params, 200);
-      } else {
-        $params = $request->get_params();
-        $params['isAdmin'] = lottiefiles_is_admin_user();
-        $jsonData = wp_json_encode($params);
-        add_option($metaKey, $jsonData);
-        return rest_ensure_response($params, 200);
-      }
-    } else {
-      $params = $request->get_params();
-      $params['switchAccount'] = false;
-      $params['isAdmin'] = lottiefiles_is_admin_user();
-      $userID = get_current_user_id();
-      $jsonData = wp_json_encode($params);
-      add_user_meta($userID, $metaKey, $jsonData);
-      return rest_ensure_response($params, 200);
-    }
-  }
-
-  function lottiefiles_deleteConfig($request)
-  {
-    $metaKey = lottiefiles_get_meta_key();
-    if (lottiefiles_is_admin_user()) {
-      delete_option($metaKey);
-      return json_decode(get_option($metaKey));
-    } else {
-      $userID = get_current_user_id();
-      return delete_user_meta($userID, $metaKey);
-    }
-  }
-
-  function lottiefiles_isBlockLoggedIn($request)
-  {
-    return json_decode(get_option('lottie_config_admin'));
-  }
-
-  //Register route
-  register_rest_route('lottiefiles/v1', '/settings/', [
-    //Endpoint to get settings from
-    [
-      'methods' => WP_REST_Server::READABLE,
-      'callback' => 'lottiefiles_getConfig',
-      'permission_callback' => 'lottiefiles_settings_read_permission',
-    ],
-    //Endpoint to update settings at
-    [
-      'methods' => WP_REST_Server::CREATABLE,
-      'callback' => 'lottiefiles_addOption',
-      'permission_callback' => 'lottiefiles_settings_write_permission',
-    ],
-    //Endpoint to delete settings at
-    [
-      'methods' => WP_REST_Server::DELETABLE,
-      'callback' => 'lottiefiles_deleteConfig',
-      'permission_callback' => 'lottiefiles_settings_write_permission',
-    ]
-  ]);
-});
+/** Register the settings endpoint with WordPress REST authentication. */
+function lottiefiles_register_settings_route() {
+	$routes  = array();
+	$methods = array(
+		'GET'    => 'lottiefiles_read_settings',
+		'POST'   => 'lottiefiles_write_settings',
+		'DELETE' => 'lottiefiles_delete_settings',
+	);
+	foreach ( $methods as $method => $callback ) {
+		$routes[] = array(
+			'methods'             => $method,
+			'callback'            => $callback,
+			'permission_callback' => 'lottiefiles_manage_own_settings',
+		);
+	}
+	register_rest_route( 'lottiefiles/v1', '/settings/', $routes );
+}
+add_action( 'rest_api_init', 'lottiefiles_register_settings_route' );

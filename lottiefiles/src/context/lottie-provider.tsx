@@ -13,7 +13,7 @@ import {
 } from 'urql';
 
 import packageJson from '../../package.json';
-import { IHNResponseProps } from '../admin/settings/reducer';
+import { IHNResponseProps, IUserDataProps } from '../admin/settings/reducer';
 import { getSettings, deleteSettings, updateSettings } from '../api';
 import { api } from '../helpers/consts';
 import { ILottieProps } from '../interfaces';
@@ -100,9 +100,9 @@ export const LottieProvider: React.FC<ILottieProviderProps> = ({
     fetchSettings();
   }, [isOpen]);
 
-  const onLogin = async (_settings: IHNResponseProps): Promise<unknown> => {
+  const onLogin = async (userData: IUserDataProps): Promise<unknown> => {
     setIsAppLoading(() => true);
-    const response = await updateSettings(_settings);
+    const response = await updateSettings({ userData });
 
     setSettings(() => response);
     setIsAppLoading(() => false);

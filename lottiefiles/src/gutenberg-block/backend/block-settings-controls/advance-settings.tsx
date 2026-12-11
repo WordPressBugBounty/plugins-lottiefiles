@@ -12,6 +12,7 @@ export const AdvanceSettings: React.FC<IHostAppProps> = ({ attributes, setAttrib
   return (
     <InspectorAdvancedControls key="inspector">
       <SelectControl
+        className="lottiefiles-ui"
         label="Play mode"
         value={attributes.mode as string}
         name="mode"
@@ -22,9 +23,10 @@ export const AdvanceSettings: React.FC<IHostAppProps> = ({ attributes, setAttrib
         ]}
       />
       <SelectControl
+        className="lottiefiles-ui"
         label="Direction"
         value={attributes.direction as string}
-        onChange={(val: string): void => setAttributes({ direction: val })}
+        onChange={(val: string): void => setAttributes({ direction: Number(val) })}
         options={[
           { value: '1', label: 'Forward' },
           { value: '-1', label: 'Backward' },

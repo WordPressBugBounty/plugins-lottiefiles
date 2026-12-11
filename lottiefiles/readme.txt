@@ -1,12 +1,12 @@
 === LottieFiles ===
 Author URI: https://lottiefiles.com
-Plugin URI: https:/lottiefiles.com/plugins/wordpress
+Plugin URI: https://lottiefiles.com/plugins/wordpress
 Contributors: lottiefile
 Tags: lottie, bodymovin, gutenberg, animation, animations
 Requires at least: 5.9
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 5.6
-Stable Tag: 3.1.0
+Stable Tag: 3.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,16 @@ LottieFiles for WordPress gives you access to over 50k free and ready to use Lot
   -  **Loop** the animation or play once
   - Play the animation in reverse
   - The **dimensions (width and max width) with responsive controls**
+
+== Playback and external services ==
+
+The plugin ships its own dotLottie Web player and WebAssembly renderer. Existing Lottie blocks can play JSON and dotLottie files. Animations that use expressions should be exported with those properties baked into keyframes.
+
+WordPress serves the player locally. Viewing an animation loads the file from the URL selected by the author. Using Discover or connecting an account sends requests to LottieFiles for authentication, search and workspace files. Optional usage sharing sends usage events to Amplitude and, when configured, editor error reports to Bugsnag. See the [LottieFiles privacy policy](https://lottiefiles.com/page/privacy-policy) and [terms](https://lottiefiles.com/page/terms-and-conditions).
+
+Editable plugin sources and build instructions are included in the distribution. The player comes from [dotLottie Web](https://github.com/LottieFiles/dotlottie-web/tree/fa48788eb7d16887fe38b783da14fb6e394c2f63).
+
+The toolbar adapts the [dotLottie viewer](https://github.com/LottieFiles/dotlottie-web/blob/fa48788eb7d16887fe38b783da14fb6e394c2f63/apps/viewer/src/components/players.tsx) under its MIT license. Play, Pause and Stop use [Font Awesome Free 5.15.4](https://github.com/FortAwesome/Font-Awesome/tree/5.15.4/svgs/solid) by Fonticons, Inc. Loop uses [IcoMoon Free](https://github.com/Keyamoon/IcoMoon-Free) by IcoMoon. The original SVG paths are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 == Installation ==
 
@@ -77,6 +87,11 @@ If you have spotted any bugs, or would like to request additional features from 
 3. LottieFiles plugin
 
 == Changelog ==
+
+= 3.1.1 =
+
+* Scope animation playback to Lottie blocks and ship a local renderer with expression support disabled.
+* Preserve previously saved blocks and support JSON and dotLottie in the editor and on the published page.
 
 ## 3.1.0
 

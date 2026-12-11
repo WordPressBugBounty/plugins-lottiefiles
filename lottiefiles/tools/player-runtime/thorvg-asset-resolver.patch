@@ -1,0 +1,10 @@
+--- a/dotlottie-rs/src/renderer/thorvg.rs
++++ b/dotlottie-rs/src/renderer/thorvg.rs
+@@ -747,6 +747,7 @@
+                 self.raw_paint,
+                 Some(asset_resolver_trampoline),
+                 data,
++                false, // Resolve archive entries before falling back to ThorVG.
+             )
+         }
+         .into_result()?;

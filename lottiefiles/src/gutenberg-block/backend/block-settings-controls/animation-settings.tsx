@@ -9,6 +9,7 @@ import styled from 'styled-components';
 import { InputLabel } from '../../../components/input-label';
 import { SwitchLabel } from '../../../components/switch-label';
 import { IHostAppProps } from '../../../interfaces/index';
+import { playbackFlags } from '../../../player/mount';
 import { Mode } from '../../../utils/enums';
 
 export const PanelRowWrapper = styled(PanelRow)`
@@ -16,8 +17,7 @@ export const PanelRowWrapper = styled(PanelRow)`
 `;
 
 export const AnimationSettings: React.FC<IHostAppProps> = ({ attributes, setAttributes }: IHostAppProps) => {
-  const { loopHack } = attributes;
-  const { autoplay = true, controls = true, loop = true } = JSON.parse(loopHack);
+  const { autoplay, controls, loop } = playbackFlags(attributes);
 
   const onChangeReflect = (val: unknown): void => {
     const newLoopHack = JSON.stringify({ autoplay, loop, controls, ...val });
@@ -57,12 +57,12 @@ export const AnimationSettings: React.FC<IHostAppProps> = ({ attributes, setAttr
         loop: false,
         autoplay: false,
       });
+      onChangeReflect({ loop: false, autoplay: false });
     }
-    onChangeReflect({ loop: false, autoplay: false });
   };
 
   return (
-    <Panel>
+    <Panel className="lottiefiles-ui">
       <PanelBody title="Animation Settings" initialOpen={true}>
         <SelectControl
           label="Play animation on"
@@ -102,14 +102,14 @@ export const AnimationSettings: React.FC<IHostAppProps> = ({ attributes, setAttr
             min="0"
             max="5"
             value={attributes.speed as string}
-            onChange={(value: string): void => setAttributes({ speed: value })}
+            onChange={(value: string): void => setAttributes({ speed: Number(value) })}
           />
           <input
             type="range"
             value={attributes.speed as string}
             max="5"
             onChange={(event: React.ChangeEvent<HTMLInputElement>): void =>
-              setAttributes({ speed: event.target.value })
+              setAttributes({ speed: Number(event.target.value) })
             }
           />
         </PanelRowWrapper>

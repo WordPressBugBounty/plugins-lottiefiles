@@ -3,6 +3,7 @@
  */
 
 const plugin = require('tailwindcss/plugin');
+const { addUiKitStyles, uiKit } = require('./tools/ui-kit-styles');
 
 const colors = {
   transparent: 'transparent',
@@ -54,7 +55,15 @@ const colors = {
 };
 
 module.exports = {
-  content: ['./src/**/*.{js,jsx,ts,tsx}'],
+  purge: {
+    enabled: true,
+    content: ['./src/**/*.{js,jsx,ts,tsx,php}', { raw: uiKit.javascript, extension: 'js' }],
+    // Button and Card compose these names from their modifier props at runtime.
+    safelist: [
+      /^lf-(primary|secondary|red|link|outline|tiny|small|medium|large|x-large|fluid)$/u,
+      /^lf-(text-(black|white)|font-lf-(bold|regular|semi-bold)|font-extra-bold)$/u,
+    ],
+  },
   important: true,
   prefix: 'lf-',
   darkMode: false,
@@ -75,6 +84,7 @@ module.exports = {
     },
   },
   plugins: [
+    plugin(addUiKitStyles),
     plugin(function ({ addComponents, theme }) {
       addComponents({
         '._lf-tab': {

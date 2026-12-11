@@ -2,7 +2,6 @@
  * Copyright 2022 Design Barn Inc.
  */
 
-// import { DotLottiePlayer, Controls as DLControls } from '@lottiefiles/dotlottie-react-player';
 import { useBlockProps } from '@wordpress/block-editor';
 import clsx from 'clsx';
 import * as React from 'react';
@@ -44,11 +43,7 @@ export const Save: React.FC<ILottieProps> = (attributes: ILottieProps) => {
     width,
   } = attributes;
 
-  // For future reference:
-  // This is actually the code that's used on the frontend/user-facing pages
-  // It's rendered at the same time as the Edit component on the backend/back-office page, so you wont see any console logs here on the frontend page
-  // Don't forget to click Update!
-
+  // Preserve the 3.1.0 serialization for Gutenberg validation. PHP renders the live mount.
   const formattedWidth = () => {
     if (width.includes('px')) {
       return width;

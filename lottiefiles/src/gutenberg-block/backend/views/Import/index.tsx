@@ -13,15 +13,13 @@ import { useNavigate } from 'react-router-dom';
 import { DragDrop, Button } from '../../../../_components';
 import { LottieContext } from '../../../../context/lottie-provider';
 import { withBase } from '../../../../hoc';
-import { createJsonFile } from '../../../../utility';
-import { DotLottieUtils, ExtractionType } from '@lottiefiles/dotlottie-js';
 
 export const ImportSidebar: React.FC = () => {
   const navigate = useNavigate();
 
   const { previewFile, setPreviewFile } = useContext(LottieContext);
 
-  const isLocalUpload = Boolean(previewFile.json && previewFile.file);
+  const isLocalUpload = Boolean(previewFile.file);
 
   const handleSubmit = (event: React.FormEvent): void => {
     event.preventDefault();
@@ -78,42 +76,10 @@ const Import: React.FC = () => {
   }, []);
 
   const handleFileChosen = (file: File): void => {
-    const fileReader = new FileReader();
-
-    fileReader.onloadend = async (): Promise<void> => {
-      // eslint-disable-next-line node/no-unsupported-features/node-builtins
-      const decoder = new TextDecoder();
-
-      const fileReaderResult = fileReader.result;
-
-      if (file && file.name.endsWith('.lottie')) {
-        if (fileReaderResult) {
-          const url = URL.createObjectURL(file);
-          const dotlottie = await DotLottieUtils.build(url);
-          try {
-            const dotLottieId = dotlottie.getManifest()['animations'][0].id;
-            const dLottie = dotlottie.extract(dotLottieId, ExtractionType.String, true);
-
-            if (dLottie && typeof dLottie === 'string') {
-              const blobPart = new Blob([dLottie], { type: 'application/json' });
-              const newFile = createJsonFile(blobPart);
-
-              setPreviewFile({ json: dLottie, path: `${newFile.name}`, file: newFile });
-              navigate('/preview');
-            }
-          } catch (ex) {
-            console.error(ex);
-          }
-        }
-      } else {
-        const json = JSON.parse(decoder.decode(fileReaderResult as ArrayBuffer));
-        setPreviewFile({ json: JSON.stringify(json), path: file.name, file });
-
-        navigate('/preview');
-      }
-    };
-
-    fileReader.readAsArrayBuffer(file);
+    if (file && /\.(json|lottie)$/i.test(file.name)) {
+      setPreviewFile({ path: file.name, file });
+      navigate('/preview');
+    }
   };
 
   return (
